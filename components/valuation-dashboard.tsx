@@ -63,7 +63,6 @@ export function ValuationDashboard() {
       setForwardEps(data.eps)
       setTargetPer(data.per || 12)
       setDataMode('proxy')
-      setStatusDetail('프록시 서버 연동 완료 · 실시간 데이터 조회 완료')
     } catch {
       const data = getMockQuote(item.code, item.name)
       setQuote(data)
