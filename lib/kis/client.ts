@@ -2,6 +2,7 @@ import type { StockQuote } from './types'
 
 const number = (value: unknown) => Number(String(value ?? '0').replaceAll(',', '')) || 0
 
+
 function normalizeQuote(value: unknown, code: string, name: string): StockQuote {
   const envelope = value as { data?: unknown }
   const raw = (envelope?.data ?? value) as Partial<StockQuote> & Record<string, unknown>
@@ -27,13 +28,13 @@ function normalizeQuote(value: unknown, code: string, name: string): StockQuote 
 }
 
 // 4개 종목 하드코딩 제거: 어떤 종목코드든 입력받아 프록시 서버로 요청을 보냄
-export async function getStockQuote(proxyUrl: string, code: string, name = code): Promise<StockQuote> {
-  if (!proxyUrl.trim()) throw new Error('프록시 주소가 설정되지 않았습니다.')
+const PROXY_URL = "https://kis-api-proxy.guam8178.workers.dev";
+
+export async function getStockQuote(code: string, name = code): Promise<StockQuote> {
+  const url = new URL(`${PROXY_URL}/quote`);
+  url.searchParams.set('code', code);
+  url.searchParams.set('name', name);  
   
-  const cleanProxyUrl = proxyUrl.trim().replace(/\/$/, '')
-  const url = new URL(`${cleanProxyUrl}/quote`)
-  url.searchParams.set('code', code)
-  url.searchParams.set('name', name)
 
   const response = await fetch(url.toString(), { 
     headers: { accept: 'application/json' }, 

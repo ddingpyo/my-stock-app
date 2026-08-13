@@ -35,11 +35,9 @@ function ModelHeading({ number, title, description, ready }: { number: string; t
 
 export function ValuationDashboard() {
   const [query, setQuery] = useState('')
-  const [proxyUrl, setProxyUrl] = useState(process.env.NEXT_PUBLIC_PROXY_URL ?? '')
   const [quote, setQuote] = useState<StockQuote | null>(null)
   const [loading, setLoading] = useState(false)
   const [dataMode, setDataMode] = useState<'ready' | 'proxy' | 'mock'>('ready')
-  const [statusDetail, setStatusDetail] = useState(process.env.NEXT_PUBLIC_PROXY_URL ? '프록시 서버 연동 완료 · 실시간 데이터 조회 대기 중' : '프록시 주소 입력 대기 중 · 조회 시 Mock 자동 적용')
   const [industryPer, setIndustryPer] = useState(13)
   const [historyPer, setHistoryPer] = useState(11)
   const [targetPer, setTargetPer] = useState(12)
@@ -53,18 +51,6 @@ export function ValuationDashboard() {
   const [evMultiple, setEvMultiple] = useState(7)
   const [cycle, setCycle] = useState('normal')
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem('valuation-proxy-url')
-    if (saved) setProxyUrl(saved)
-  }, [])
-
-  function updateProxyUrl(value: string) {
-    setProxyUrl(value)
-    window.localStorage.setItem('valuation-proxy-url', value)
-    setDataMode('ready')
-    setStatusDetail(value.trim() ? '프록시 서버 연동 완료 · 실시간 데이터 조회 대기 중' : '프록시 주소 입력 대기 중 · 조회 시 Mock 자동 적용')
-  }
-
   const filtered = query ? popular.filter((item) => item.code.includes(query) || item.name.toLowerCase().includes(query.toLowerCase())) : popular
   const matches = filtered.length || !/^\d{6}$/.test(query) ? filtered : [{ code: query, name: query, market: '국내주식' }]
 
@@ -72,7 +58,7 @@ export function ValuationDashboard() {
     setLoading(true)
     setQuery(`${item.name} · ${item.code}`)
     try {
-      const data = await getStockQuote(proxyUrl, item.code, item.name)
+      const data = await getStockQuote(item.code, item.name)
       setQuote(data)
       setForwardEps(data.eps)
       setTargetPer(data.per || 12)
@@ -110,7 +96,7 @@ export function ValuationDashboard() {
     <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
       <section className="flex flex-col gap-3"><p className="text-sm font-semibold text-primary">기업의 숫자를 가격으로 번역합니다</p><h1 className="max-w-3xl text-balance text-3xl font-bold tracking-tight sm:text-4xl">네 가지 관점으로 교차 검증하는<br/>주식 적정가 분석</h1><p className="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">한국투자증권의 현재 시세와 재무 지표에 직접 입력한 전망치를 결합해 단일 추정치의 편향을 줄입니다.</p></section>
 
-      <Card><CardContent className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-end"><label className="flex flex-1 flex-col gap-2 text-sm font-medium"><span>Cloudflare Workers 프록시 주소</span><Input type="url" value={proxyUrl} onChange={(event) => updateProxyUrl(event.target.value)} placeholder="https://your-worker.workers.dev" aria-describedby="proxy-help"/></label><div className="flex min-h-10 items-center gap-3 rounded-md bg-muted px-4 py-2 text-sm"><span className={`size-2 shrink-0 rounded-full ${dataMode === 'mock' ? 'bg-chart-4' : 'bg-chart-2'}`} aria-hidden="true"/><div><p className="font-medium">{dataMode === 'mock' ? 'Mock 데이터 모드' : proxyUrl ? '프록시 서버 연동 완료' : '프록시 설정 대기'}</p><p id="proxy-help" className="text-xs text-muted-foreground">{statusDetail}</p></div></div></CardContent></Card>
+
 
       <Card className="overflow-visible"><CardContent className="p-4 sm:p-5"><div className="relative"><div className="flex gap-2"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><Input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229 && matches[0]) loadStock(matches[0]) }} placeholder="종목명 또는 6자리 종목코드를 입력하세요" className="h-11 pl-10"/></div><Button className="h-11" disabled={loading || !matches[0]} onClick={() => matches[0] && loadStock(matches[0])}>{loading ? <RefreshCw data-icon="inline-start" className="animate-spin"/> : <Search data-icon="inline-start"/>}조회</Button></div>{query && !quote && !loading && <div className="absolute inset-x-0 top-12 z-10 rounded-lg border bg-popover p-1 shadow-lg">{matches.length ? matches.map((item) => <button key={item.code} onClick={() => loadStock(item)} className="flex w-full items-center justify-between rounded-md px-3 py-3 text-left hover:bg-accent"><span className="font-medium">{item.name}</span><span className="font-mono text-xs text-muted-foreground">{item.code} · {item.market}</span></button>) : <p className="p-3 text-sm text-muted-foreground">일치하는 종목이 없습니다.</p>}</div>}</div><div className="mt-3 flex flex-wrap gap-2">{popular.map((item) => <Button key={item.code} variant="outline" size="sm" onClick={() => loadStock(item)}>{item.name}</Button>)}</div></CardContent></Card>
 
