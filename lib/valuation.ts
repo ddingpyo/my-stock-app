@@ -12,7 +12,7 @@ export function pegPrice(eps: number, growth: number, peg: number) {
 export function srimPrice(bps: number, roe: number, requiredReturn: number, persistence: number) {
   if (requiredReturn <= 0) return 0
   const excess = bps * ((roe - requiredReturn) / 100)
-  const spreadValue = persistence === 0 ? 0 : excess / (requiredReturn / 100 + (1 - persistence))
+  const spreadValue = persistence === 0 ? 0 : excess / ((requiredReturn / 100) + (1 - persistence))
   return Math.max(0, bps + spreadValue)
 }
 
