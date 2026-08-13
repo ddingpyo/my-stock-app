@@ -28,7 +28,7 @@ function normalizeQuote(value: unknown, code: string, name: string): StockQuote 
 }
 
 // 4개 종목 하드코딩 제거: 어떤 종목코드든 입력받아 프록시 서버로 요청을 보냄
-const PROXY_URL = "https://kis-api-proxy.guam8178.workers.dev";
+const PROXY_URL = "https://ksi-api-proxy.guam8178.workers.dev"; // kis 인데 클라우드플레어에서 잘못 입력해서 ksi로 도메인이 형성됨.
 
 export async function getStockQuote(code: string, name = code): Promise<StockQuote> {
   const url = new URL(`${PROXY_URL}/quote`);
