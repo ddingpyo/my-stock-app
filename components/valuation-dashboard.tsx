@@ -69,7 +69,6 @@ export function ValuationDashboard() {
       setForwardEps(data.eps)
       setTargetPer(data.per || 12)
       setDataMode('mock')
-      setStatusDetail('프록시 응답을 받을 수 없어 Mock 데이터를 표시 중입니다')
     } finally {
       setLoading(false)
     }
